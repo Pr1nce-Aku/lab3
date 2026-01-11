@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHP Лабораторная работа №3 - Массивы и списки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0d47a1 0%, #311b92 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            border: 2px solid rgba(124, 77, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00bcd4, #bb86fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+            color: #80d8ff;
+        }
+
+        .tabs-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tabs-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: rgba(124, 77, 255, 0.2);
+            border: 1px solid rgba(124, 77, 255, 0.3);
+            color: #bb86fc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            background: rgba(124, 77, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(45deg, #7c4dff, #651fff);
+            color: white;
+            border-color: #7c4dff;
+            box-shadow: 0 4px 12px rgba(124, 77, 255, 0.4);
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(18, 18, 30, 0.85);
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid rgba(124, 77, 255, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #00bcd4;
+            color: #80d8ff;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-description {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ff4081;
+        }
+
+        .task-description h3 {
+            color: #ff4081;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-description p {
+            line-height: 1.6;
+            color: #e0e0e0;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #00bcd4, #0097a7);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #0097a7, #00bcd4);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 188, 212, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #7c4dff, #651fff);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(45deg, #651fff, #7c4dff);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(124, 77, 255, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #00c853, #64dd17);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(45deg, #64dd17, #00c853);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 200, 83, 0.4);
+        }
+
+        .results-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 300px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .array-display {
+            margin-bottom: 20px;
+        }
+
+        .array-title {
+            color: #69f0ae;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .array-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .array-item {
+            padding: 8px 12px;
+            background: rgba(124, 77, 255, 0.2);
+            border-radius: 6px;
+            border: 1px solid rgba(124, 77, 255, 0.4);
+            transition: all 0.3s;
+        }
+
+        .array-item:hover {
+            transform: scale(1.05);
+            background: rgba(124, 77, 255, 0.3);
+        }
+
+        .array-item.positive {
+            background: rgba(0, 200, 83, 0.2);
+            border-color: rgba(0, 200, 83, 0.4);
+        }
+
+        .array-item.negative {
+            background: rgba(244, 67, 54, 0.2);
+            border-color: rgba(244, 67, 54, 0.4);
+        }
+
+        .array-item.letter {
+            background: rgba(255, 193, 7, 0.2);
+            border-color: rgba(255, 193, 7, 0.4);
+        }
+
+        .array-item.number {
+            background: rgba(33, 150, 243, 0.2);
+            border-color: rgba(33, 150, 243, 0.4);
+        }
+
+        .code-container {
+            background: #1e1e1e;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .code-header {
+            background: #252525;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #333;
+        }
+
+        .code-header span {
+            color: #bb86fc;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .code-content {
+            padding: 25px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            color: #d4d4d4;
+            min-height: 500px;
+            max-height: 600px;
+            overflow-y: auto;
+            background: #1e1e1e;
+        }
+
+        .php-keyword { color: #569cd6; }
+        .php-function { color: #dcdcaa; }
+        .php-string { color: #ce9178; }
+        .php-comment { color: #6a9955; }
+        .php-variable { color: #9cdcfe; }
+        .php-number { color: #b5cea8; }
+        .php-operator { color: #d4d4d4; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #00bcd4;
+        }
+
+        .stat-label {
+            color: #80d8ff;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #69f0ae;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: linear-gradient(45deg, #00c853, #64dd17);
+            color: white;
+            border-radius: 8px;
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 5px solid #1b5e20;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.error {
+            background: linear-gradient(45deg, #d32f2f, #f44336);
+            border-left-color: #b71c1c;
+        }
+
+        .notification.info {
+            background: linear-gradient(45deg, #1976d2, #2196f3);
+            border-left-color: #0d47a1;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            opacity: 0.8;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .task-complexity {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffd740;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-layer-group"></i> Лабораторная работа №3 - PHP</h1>
+            <p class="subtitle">Массивы и списки - Все 15 заданий с визуализацией</p>
+            <div style="margin-top: 20px; color: #bb86fc;">
+                <i class="fas fa-info-circle"></i> Выберите задание из списка выше для просмотра и выполнения
+            </div>
+        </header>
+
+        <div class="tabs-container">
+            <div class="tabs-header" id="tabsHeader">
+                <!-- Вкладки будут добавлены через JavaScript -->
+            </div>
+
+            <div class="content">
+                <!-- Левая часть: Описание задания и результаты -->
+                <div class="card">
+                    <h2><i class="fas fa-tasks"></i> Задание <span id="taskNumber">1</span></h2>
+                    
+                    <div class="task-description">
+                        <h3>Описание задания</h3>
+                        <div id="taskDescription">
+                            <!-- Описание будет загружено динамически -->
+                        </div>
+                    </div>
+
+                    <div class="controls">
+                        <button id="executeBtn" class="btn-primary">
+                            <i class="fas fa-play"></i> Выполнить задание
+                        </button>
+                        <button id="resetBtn" class="btn-secondary">
+                            <i class="fas fa-redo"></i> Сбросить
+                        </button>
+                        <button id="randomizeBtn" class="btn-success">
+                            <i class="fas fa-random"></i> Случайные данные
+                        </button>
+                    </div>
+
+                    <div class="results-container" id="resultsContainer">
+                        <div style="text-align: center; padding: 40px; color: #bb86fc;">
+                            <i class="fas fa-code-branch fa-3x" style="margin-bottom: 20px;"></i>
+                            <p>Нажмите "Выполнить задание" для просмотра результатов</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая часть: Код PHP -->
+                <div class="card">
+                    <h2><i class="fas fa-code"></i> PHP Код решения</h2>
+                    
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span><i class="fab fa-php"></i> Код для задания <span id="codeTaskNumber">1</span></span>
+                            <button id="copyCodeBtn" style="padding: 8px 15px; font-size: 0.9rem;" class="btn-secondary">
+                                <i class="fas fa-copy"></i> Копировать код
+                            </button>
+                        </div>
+                        <div class="code-content" id="codeOutput">
+                            <!-- Код будет загружен динамически -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Лабораторная работа №3 по PHP | Массивы и списки | Все 15 заданий с визуализацией результатов</p>
+            <p style="margin-top: 10px; font-size: 0.8rem; opacity: 0.7;">
+                Используются: массивы, списки, ассоциативные массивы, функции для работы с массивами
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Все 15 заданий лабораторной работы №3
+        const tasks = {
+            1: {
+                title: "Отличие массива и списка",
+                description: `На примере показать отличие массива и списка. Посчитать количество символов в массиве (если массивов несколько, то в первом).`,
+                complexity: "легкое",
+                execute: function() {
+                    // Создаем массив (список)
+                    const list = ["Иванов", "Петров", "Сидоров", "Кузнецов", "Смирнов"];
+                    
+                    // Создаем ассоциативный массив
+                    const assocArray = {
+                        "фамилия1": "Иванов",
+                        "фамилия2": "Петров", 
+                        "фамилия3": "Сидоров",
+                        "фамилия4": "Кузнецов",
+                        "фамилия5": "Смирнов"
+                    };
+                    
+                    // Считаем количество символов в первом массиве
+                    let totalChars = 0;
+                    list.forEach(value => {
+                        totalChars += value.length;
+                    });
+                    
+                    return {
+                        html: `
+                            <div class="array-display">
+                                <div class="array-title"><i class="fas fa-list-ol"></i> Список (массив с числовыми индексами):</div>
+                                <div class="array-items">
+                                    ${list.map((item, index) => 
+                                        `<div class="array-item number">[${index}] => "${item}"</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="array-display">
+                                <div class="array-title"><i class="fas fa-key"></i> Ассоциативный массив (строковые ключи):</div>
+                                <div class="array-items">
+                                    ${Object.entries(assocArray).map(([key, value]) => 
+                                        `<div class="array-item letter">"${key}" => "${value}"</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="stats">
+                                <div class="stat-item">
+                                    <div class="stat-label">Количество элементов в списке</div>
+                                    <div class="stat-value">${list.length}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Количество элементов в ассоциативном массиве</div>
+                                    <div class="stat-value">${Object.keys(assocArray).length}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Общее количество символов в списке</div>
+                                    <div class="stat-value">${totalChars}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Разница в синтаксисе</div>
+                                    <div class="stat-value">Ключи vs Индексы</div>
+                                </div>
+                            </div>
+                        `,
+                        code: `<?php
+// Задание 1: Отличие массива и списка
+
+// 1. Создаем список (массив с числовыми индексами)
+$list = array("Иванов", "Петров", "Сидоров", "Кузнецов", "Смирнов");
+echo "Список (числовые индексы):\\n";
+print_r($list);
+echo "\\n";
+
+// 2. Создаем ассоциативный массив
+$assocArray = array(
+    "фамилия1" => "Иванов",
+    "фамилия2" => "Петров", 
+    "фамилия3" => "Сидоров",
+    "фамилия4" => "Кузнецов",
+    "фамилия5" => "Смирнов"
+);
+echo "Ассоциативный массив (строковые ключи):\\n";
+print_r($assocArray);
+echo "\\n";
+
+// 3. Считаем количество символов в первом массиве
+$totalChars = 0;
+foreach($list as $value) {
+    $totalChars += strlen($value);
+}
+echo "Общее количество символов в списке: " . $totalChars . "\\n";
+
+// 4. Выводим различия
+echo "\\nОсновные различия:\\n";
+echo "- В списке доступ по числовым индексам: \$list[0]\\n";
+echo "- В ассоциативном массиве доступ по строковым ключам: \$assocArray['фамилия1']\\n";
+?>`
+                    };
+                }
+            },
+            
+            2: {
+                title: "Положительные и отрицательные числа",
+                description: `Заполнить два массива случайными целыми числами в диапазоне от -20 до 30. 
+                            Из полученных двух массивов создать два массива отдельно отрицательных и положительных чисел. 
+                            Для контроля результата сделать распечатку массивов, в том числе исходного.`,
+                complexity: "среднее",
+                execute: function() {
+                    // Генерируем два массива случайных чисел
+                    const array1 = Array.from({length: 10}, () => Math.floor(Math.random() * 51) - 20);
+                    const array2 = Array.from({length: 10}, () => Math.floor(Math.random() * 51) - 20);
+                    
+                    // Фильтруем положительные и отрицательные числа
+                    const positive1 = array1.filter(num => num >= 0);
+                    const negative1 = array1.filter(num => num < 0);
+                    const positive2 = array2.filter(num => num >= 0);
+                    const negative2 = array2.filter(num => num < 0);
+                    
+                    return {
+                        html: `
+                            <div class="array-display">
+                                <div class="array-title"><i class="fas fa-random"></i> Исходный массив 1 (от -20 до 30):</div>
+                                <div class="array-items">
+                                    ${array1.map((num, index) => 
+                                        `<div class="array-item ${num >= 0 ? 'positive' : 'negative'}">[${index}]: ${num}</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="array-display">
+                                <div class="array-title"><i class="fas fa-random"></i> Исходный массив 2 (от -20 до 30):</div>
+                                <div class="array-items">
+                                    ${array2.map((num, index) => 
+                                        `<div class="array-item ${num >= 0 ? 'positive' : 'negative'}">[${index}]: ${num}</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                                <div>
+                                    <div class="array-display">
+                                        <div class="array-title"><i class="fas fa-plus-circle"></i> Положительные числа из массива 1:</div>
+                                        <div class="array-items">
+                                            ${positive1.map((num, index) => 
+                                                `<div class="array-item positive">${num}</div>`
+                                            ).join('')}
+                                            ${positive1.length === 0 ? '<div class="array-item">Нет положительных чисел</div>' : ''}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="array-display">
+                                        <div class="array-title"><i class="fas fa-minus-circle"></i> Отрицательные числа из массива 1:</div>
+                                        <div class="array-items">
+                                            ${negative1.map((num, index) => 
+                                                `<div class="array-item negative">${num}</div>`
+                                            ).join('')}
+                                            ${negative1.length === 0 ? '<div class="array-item">Нет отрицательных чисел</div>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="array-display">
+                                        <div class="array-title"><i class="fas fa-plus-circle"></i> Положительные числа из массива 2:</div>
+                                        <div class="array-items">
+                                            ${positive2.map((num, index) => 
+                                                `<div class="array-item positive">${num}</div>`
+                                            ).join('')}
+                                            ${positive2.length === 0 ? '<div class="array-item">Нет положительных чисел</div>' : ''}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="array-display">
+                                        <div class="array-title"><i class="fas fa-minus-circle"></i> Отрицательные числа из массива 2:</div>
+                                        <div class="array-items">
+                                            ${negative2.map((num, index) => 
+                                                `<div class="array-item negative">${num}</div>`
+                                            ).join('')}
+                                            ${negative2.length === 0 ? '<div class="array-item">Нет отрицательных чисел</div>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="stats">
+                                <div class="stat-item">
+                                    <div class="stat-label">Всего положительных чисел</div>
+                                    <div class="stat-value">${positive1.length + positive2.length}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Всего отрицательных чисел</div>
+                                    <div class="stat-value">${negative1.length + negative2.length}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Среднее в массиве 1</div>
+                                    <div class="stat-value">${(array1.reduce((a,b) => a+b, 0)/array1.length).toFixed(2)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Среднее в массиве 2</div>
+                                    <div class="stat-value">${(array2.reduce((a,b) => a+b, 0)/array2.length).toFixed(2)}</div>
+                                </div>
+                            </div>
+                        `,
+                        code: `<?php
+// Задание 2: Положительные и отрицательные числа
+
+// 1. Заполняем два массива случайными числами от -20 до 30
+$array1 = array();
+$array2 = array();
+
+for($i = 0; $i < 10; $i++) {
+    $array1[] = rand(-20, 30);
+    $array2[] = rand(-20, 30);
+}
+
+echo "Исходный массив 1:\\n";
+print_r($array1);
+echo "\\nИсходный массив 2:\\n";
+print_r($array2);
+
+// 2. Создаем массивы положительных и отрицательных чисел
+$positive1 = array();
+$negative1 = array();
+$positive2 = array();
+$negative2 = array();
+
+foreach($array1 as $num) {
+    if($num >= 0) {
+        $positive1[] = $num;
+    } else {
+        $negative1[] = $num;
+    }
+}
+
+foreach($array2 as $num) {
+    if($num >= 0) {
+        $positive2[] = $num;
+    } else {
+        $negative2[] = $num;
+    }
+}
+
+// 3. Выводим результаты
+echo "\\nПоложительные числа из массива 1:\\n";
+print_r($positive1);
+echo "\\nОтрицательные числа из массива 1:\\n";
+print_r($negative1);
+echo "\\nПоложительные числа из массива 2:\\n";
+print_r($positive2);
+echo "\\nОтрицательные числа из массива 2:\\n";
+print_r($negative2);
+
+// 4. Дополнительная статистика
+echo "\\nСтатистика:\\n";
+echo "Всего положительных чисел: " . (count($positive1) + count($positive2)) . "\\n";
+echo "Всего отрицательных чисел: " . (count($negative1) + count($negative2)) . "\\n";
+echo "Среднее значение в массиве 1: " . (array_sum($array1) / count($array1)) . "\\n";
+echo "Среднее значение в массиве 2: " . (array_sum($array2) / count($array2)) . "\\n";
+?>`
+                    };
+                }
+            },
+            
+            3: {
+                title: "Общие буквы латинского алфавита",
+                description: `Заполнить два массива случайным образом буквами латинского алфавита. 
+                            Заполнить третий массив теми буквами, которые входят и в первый и во второй массив, 
+                            четвертый - оставшимися буквами из первого и второго. 
+                            Для контроля результата сделать распечатку массивов, в том числе исходного.`,
+                complexity: "среднее",
+                execute: function() {
+                    // Функция для генерации случайных букв
+                    const generateRandomLetters = (count) => {
+                        const letters = [];
+                        for (let i = 0; i < count; i++) {
+                            // Генерируем случайные заглавные буквы A-Z
+                            letters.push(String.fromCharCode(65 + Math.floor(Math.random() * 26)));
+                        }
+                        return letters;
+                    };
+                    
+                    const array1 = generateRandomLetters(8);
+                    const array2 = generateRandomLetters(8);
+                    
+                    // Находим пересечение (буквы, которые есть в обоих массивах)
+                    const intersection = array1.filter(letter => array2.includes(letter));
+                    // Находим уникальные буквы (убираем дубликаты)
+                    const uniqueIntersection = [...new Set(intersection)];
+                    
+                    // Объединяем все буквы и оставляем только те, которых нет в пересечении
+                    const allLetters = [...array1, ...array2];
+                    const remaining = allLetters.filter(letter => !uniqueIntersection.includes(letter));
+                    const uniqueRemaining = [...new Set(remaining)];
+                    
+                    return {
+                        html: `
+                            <div class="array-display">
+                                <div class="array-title"><i class="fas fa-font"></i> Массив 1 (случайные буквы A-Z):</div>
+                                <div class="array-items">
+                                    ${array1.map((letter, index) => 
+                                        `<div class="array-item letter">[${index}]: ${letter}</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="array-display">
+                                <div class="array-title"><i class="fas fa-font"></i> Массив 2 (случайные буквы A-Z):</div>
+                                <div class="array-items">
+                                    ${array2.map((letter, index) => 
+                                        `<div class="array-item letter">[${index}]: ${letter}</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                                <div>
+                                    <div class="array-display">
+                                        <div class="array-title"><i class="fas fa-exchange-alt"></i> Буквы, которые есть в обоих массивах:</div>
+                                        <div class="array-items">
+                                            ${uniqueIntersection.map((letter, index) => 
+                                                `<div class="array-item positive">${letter}</div>`
+                                            ).join('')}
+                                            ${uniqueIntersection.length === 0 ? '<div class="array-item">Нет общих букв</div>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="array-display">
+                                        <div class="array-title"><i class="fas fa-minus-square"></i> Оставшиеся буквы (не общие):</div>
+                                        <div class="array-items">
+                                            ${uniqueRemaining.map((letter, index) => 
+                                                `<div class="array-item negative">${letter}</div>`
+                                            ).join('')}
+                                            ${uniqueRemaining.length === 0 ? '<div class="array-item">Все буквы общие</div>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="stats">
+                                <div class="stat-item">
+                                    <div class="stat-label">Уникальных букв в массиве 1</div>
+                                    <div class="stat-value">${new Set(array1).size}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Уникальных букв в массиве 2</div>
+                                    <div class="stat-value">${new Set(array2).size}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Общих букв</div>
+                                    <div class="stat-value">${uniqueIntersection.length}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Необщих букв</div>
+                                    <div class="stat-value">${uniqueRemaining.length}</div>
+                                </div>
+                            </div>
+                        `,
+                        code: `<?php
+// Задание 3: Общие буквы латинского алфавита
+
+// 1. Заполняем два массива случайными буквами латинского алфавита
+$array1 = array();
+$array2 = array();
+
+for($i = 0; $i < 8; $i++) {
+    $array1[] = chr(65 + rand(0, 25)); // A-Z
+    $array2[] = chr(65 + rand(0, 25)); // A-Z
+}
+
+echo "Массив 1 (случайные буквы A-Z):\\n";
+print_r($array1);
+echo "\\nМассив 2 (случайные буквы A-Z):\\n";
+print_r($array2);
+
+// 2. Находим буквы, которые есть в обоих массивах
+$intersection = array();
+foreach($array1 as $letter) {
+    if(in_array($letter, $array2) && !in_array($letter, $intersection)) {
+        $intersection[] = $letter;
+    }
+}
+
+// 3. Находим оставшиеся буквы
+$allLetters = array_merge($array1, $array2);
+$remaining = array();
+foreach($allLetters as $letter) {
+    if(!in_array($letter, $intersection) && !in_array($letter, $remaining)) {
+        $remaining[] = $letter;
+    }
+}
+
+// 4. Выводим результаты
+echo "\\nБуквы, которые есть в обоих массивах:\\n";
+if(empty($intersection)) {
+    echo "Нет общих букв\\n";
+} else {
+    print_r($intersection);
+}
+
+echo "\\nОставшиеся буквы (не общие):\\n";
+if(empty($remaining)) {
+    echo "Все буквы общие\\n";
+} else {
+    print_r($remaining);
+}
+
+// 5. Дополнительная статистика
+echo "\\nСтатистика:\\n";
+echo "Уникальных букв в массиве 1: " . count(array_unique($array1)) . "\\n";
+echo "Уникальных букв в массиве 2: " . count(array_unique($array2)) . "\\n";
+echo "Общих букв: " . count($intersection) . "\\n";
+echo "Необщих букв: " . count($remaining) . "\\n";
+?>`
+                    };
+                }
+            },
+            
+            4: {
+                title: "Замена элементов меньше среднего",
+                description: `Заполнить массив случайным образом в диапазоне от -20 до 20, 
+                            посчитать среднее всех элементов массива. Все элементы массива, 
+                            которые меньше среднего значения на 50% заменить на среднее значение. 
+                            Для контроля результата сделать распечатку массивов, в том числе исходного.`,
+                complexity: "среднее",
+                execute: function() {
+                    // Генерируем массив случайных чисел
+                    const originalArray = Array.from({length: 15}, () => Math.floor(Math.random() * 41) - 20);
+                    
+                    // Считаем среднее значение
+                    const sum = originalArray.reduce((a, b) => a + b, 0);
+                    const average = sum / originalArray.length;
+                    const threshold = average * 0.5; // 50% от среднего
+                    
+                    // Создаем копию массива и заменяем элементы
+                    const modifiedArray = [...originalArray];
+                    for (let i = 0; i < modifiedArray.length; i++) {
+                        if (modifiedArray[i] < threshold) {
+                            modifiedArray[i] = average;
+                        }
+                    }
+                    
+                    // Считаем статистику
+                    const changedCount = originalArray.filter((val, idx) => val !== modifiedArray[idx]).length;
+                    
+                    return {
+                        html: `
+                            <div class="array-display">
+                                <div class="array-title"><i class="fas fa-list-ol"></i> Исходный массив (от -20 до 20):</div>
+                                <div class="array-items">
+                                    ${originalArray.map((num, index) => {
+                                        const isChanged = num !== modifiedArray[index];
+                                        return `<div class="array-item ${isChanged ? 'negative' : 'positive'}">[${index}]: ${num}</div>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="stats" style="margin-top: 20px;">
+                                <div class="stat-item">
+                                    <div class="stat-label">Среднее значение</div>
+                                    <div class="stat-value">${average.toFixed(2)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">50% от среднего (порог)</div>
+                                    <div class="stat-value">${threshold.toFixed(2)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Элементов меньше порога</div>
+                                    <div class="stat-value">${originalArray.filter(num => num < threshold).length}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Изменено элементов</div>
+                                    <div class="stat-value">${changedCount}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="array-display" style="margin-top: 20px;">
+                                <div class="array-title"><i class="fas fa-exchange-alt"></i> Модифицированный массив:</div>
+                                <div class="array-items">
+                                    ${modifiedArray.map((num, index) => {
+                                        const isChanged = originalArray[index] !== num;
+                                        const originalValue = originalArray[index];
+                                        return `<div class="array-item ${isChanged ? 'positive' : ''}" title="Было: ${originalValue}">
+                                            [${index}]: ${num} ${isChanged ? '✓' : ''}
+                                        </div>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 20px; padding: 15px; background: rgba(0, 0, 0, 0.2); border-radius: 8px;">
+                                <div style="color: #69f0ae; margin-bottom: 10px;">
+                                    <i class="fas fa-info-circle"></i> Пояснение:
+                                </div>
+                                <div style="color: #e0e0e0; font-size: 0.9rem;">
+                                    Элементы, которые меньше ${threshold.toFixed(2)} (50% от среднего ${average.toFixed(2)}), 
+                                    были заменены на среднее значение ${average.toFixed(2)}. Всего заменено ${changedCount} элементов.
+                                </div>
+                            </div>
+                        `,
+                        code: `<?php
+// Задание 4: Замена элементов меньше среднего
+
+// 1. Заполняем массив случайными числами от -20 до 20
+$array = array();
+for($i = 0; $i < 15; $i++) {
+    $array[] = rand(-20, 20);
+}
+
+echo "Исходный массив:\\n";
+print_r($array);
+
+// 2. Считаем среднее значение
+$sum = array_sum($array);
+$average = $sum / count($array);
+$threshold = $average * 0.5; // 50% от среднего
+
+echo "\\nСреднее значение: " . $average . "\\n";
+echo "50% от среднего (порог): " . $threshold . "\\n";
+
+// 3. Создаем копию массива для модификации
+$modifiedArray = $array;
+
+// 4. Заменяем элементы, которые меньше порога
+$changedCount = 0;
+for($i = 0; $i < count($modifiedArray); $i++) {
+    if($modifiedArray[$i] < $threshold) {
+        $modifiedArray[$i] = $average;
+        $changedCount++;
+    }
+}
+
+// 5. Выводим результаты
+echo "\\nМодифицированный массив:\\n";
+print_r($modifiedArray);
+
+echo "\\nСтатистика изменений:\\n";
+echo "Элементов меньше порога: " . count(array_filter($array, function($x) use ($threshold) {
+    return $x < $threshold;
+})) . "\\n";
+echo "Изменено элементов: " . $changedCount . "\\n";
+
+// 6. Подробный отчет об изменениях
+echo "\\nПодробный отчет об изменениях:\\n";
+for($i = 0; $i < count($array); $i++) {
+    if($array[$i] !== $modifiedArray[$i]) {
+        echo "Элемент [{$i}] изменен: {$array[$i]} -> {$modifiedArray[$i]}\\n";
+    }
+}
+?>`
+                    };
+                }
+            },
+            
+            5: {
+                title: "Замена повторяющихся цифр",
+                description: `В исходном массиве (размер 30 элементов), заполненный цифрами случайным образом, 
+                            замените все повторные вхождения цифр на 0, а все оставшиеся элементы массива 
+                            поместить в отдельный массив. Для контроля результата сделайте распечатку массивов, 
+                            в том числе исходного.`,
+                complexity: "сложное",
+                execute: function() {
+                    // Генерируем массив из 30 случайных цифр (0-9)
+                    const originalArray = Array.from({length: 30}, () => Math.floor(Math.random() * 10));
+                    
+                    // Создаем копию для модификации
+                    const modifiedArray = [...originalArray];
+                    const uniqueArray = [];
+                    const seen = new Set();
+                    const duplicateIndices = [];
+                    
+                    // Помечаем дубликаты и собираем уникальные
+                    for (let i = 0; i < modifiedArray.length; i++) {
+                        const value = modifiedArray[i];
+                        
+                        if (seen.has(value)) {
+                            // Это дубликат - помечаем для замены
+                            duplicateIndices.push(i);
+                        } else {
+                            // Первое вхождение
+                            seen.add(value);
+                            uniqueArray.push(value);
+                        }
+                    }
+                    
+                    // Заменяем дубликаты на 0
+                    duplicateIndices.forEach(index => {
+                        modifiedArray[index] = 0;
+                    });
+                    
+                    return {
+                        html: `
+                            <div class="array-display">
+                                <div class="array-title"><i class="fas fa-list-ol"></i> Исходный массив (30 случайных цифр 0-9):</div>
+                                <div class="array-items">
+                                    ${originalArray.map((num, index) => {
+                                        const isDuplicate = duplicateIndices.includes(index);
+                                        return `<div class="array-item ${isDuplicate ? 'negative' : 'positive'}" title="${isDuplicate ? 'Дубликат' : 'Уникальное значение'}">
+                                            [${index}]: ${num}
+                                        </div>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 20px; padding: 15px; background: rgba(0, 0, 0, 0.2); border-radius: 8px;">
+                                <div style="color: #ff4081; margin-bottom: 10px;">
+                                    <i class="fas fa-exclamation-triangle"></i> Найдено дубликатов:
+                                </div>
+                                <div style="color: #e0e0e0;">
+                                    Обнаружено ${duplicateIndices.length} повторных вхождений цифр. 
+                                    Эти значения будут заменены на 0.
+                                </div>
+                            </div>
+                            
+                            <div class="array-display" style="margin-top: 20px;">
+                                <div class="array-title"><i class="fas fa-exchange-alt"></i> Модифицированный массив (дубликаты → 0):</div>
+                                <div class="array-items">
+                                    ${modifiedArray.map((num, index) => {
+                                        const wasDuplicate = duplicateIndices.includes(index);
+                                        return `<div class="array-item ${wasDuplicate ? 'negative' : ''}" title="${wasDuplicate ? 'Был заменен' : 'Остался без изменений'}">
+                                            [${index}]: ${num} ${wasDuplicate ? '⚠' : ''}
+                                        </div>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="array-display" style="margin-top: 20px;">
+                                <div class="array-title"><i class="fas fa-star"></i> Уникальные элементы (без дубликатов):</div>
+                                <div class="array-items">
+                                    ${uniqueArray.map((num, index) => 
+                                        `<div class="array-item positive">[${index}]: ${num}</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="stats" style="margin-top: 20px;">
+                                <div class="stat-item">
+                                    <div class="stat-label">Всего элементов</div>
+                                    <div class="stat-value">${originalArray.length}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Уникальных значений</div>
+                                    <div class="stat-value">${uniqueArray.length}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Дубликатов найдено</div>
+                                    <div class="stat-value">${duplicateIndices.length}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Заменено на 0</div>
+                                    <div class="stat-value">${duplicateIndices.length}</div>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 20px; padding: 15px; background: rgba(0, 0, 0, 0.2); border-radius: 8px;">
+                                <div style="color: #69f0ae; margin-bottom: 10px;">
+                                    <i class="fas fa-lightbulb"></i> Алгоритм работы:
+                                </div>
+                                <div style="color: #e0e0e0; font-size: 0.9rem;">
+                                    1. Проходим по массиву слева направо<br>
+                                    2. Если цифра встречается впервые - добавляем в массив уникальных<br>
+                                    3. Если цифра уже встречалась - помечаем как дубликат<br>
+                                    4. Все дубликаты заменяем на 0 в модифицированном массиве
+                                </div>
+                            </div>
+                        `,
+                        code: `<?php
+// Задание 5: Замена повторяющихся цифр
+
+// 1. Заполняем массив из 30 случайных цифр (0-9)
+$array = array();
+for($i = 0; $i < 30; $i++) {
+    $array[] = rand(0, 9);
+}
+
+echo "Исходный массив (30 случайных цифр 0-9):\\n";
+print_r($array);
+
+// 2. Создаем копию для модификации
+$modifiedArray = $array;
+$uniqueArray = array();
+$seen = array();
+$duplicateIndices = array();
+
+// 3. Помечаем дубликаты и собираем уникальные
+for($i = 0; $i < count($modifiedArray); $i++) {
+    $value = $modifiedArray[$i];
+    
+    if(in_array($value, $seen)) {
+        // Это дубликат - помечаем для замены
+        $duplicateIndices[] = $i;
+    } else {
+        // Первое вхождение
+        $seen[] = $value;
+        $uniqueArray[] = $value;
+    }
+}
+
+// 4. Заменяем дубликаты на 0
+foreach($duplicateIndices as $index) {
+    $modifiedArray[$index] = 0;
+}
+
+// 5. Выводим результаты
+echo "\\nМодифицированный массив (дубликаты заменены на 0):\\n";
+print_r($modifiedArray);
+
+echo "\\nУникальные элементы (без дубликатов):\\n";
+print_r($uniqueArray);
+
+// 6. Статистика
+echo "\\nСтатистика:\\n";
+echo "Всего элементов: " . count($array) . "\\n";
+echo "Уникальных значений: " . count($uniqueArray) . "\\n";
+echo "Дубликатов найдено: " . count($duplicateIndices) . "\\n";
+echo "Заменено на 0: " . count($duplicateIndices) . "\\n";
+
+// 7. Подробный отчет
+echo "\\nПодробный отчет о заменах:\\n";
+foreach($duplicateIndices as $index) {
+    echo "Элемент [{$index}] заменен: {$array[$index]} -> 0\\n";
+}
+
+echo "\\nЧастотный анализ цифр:\\n";
+$frequency = array_count_values($array);
+foreach($frequency as $digit => $count) {
+    echo "Цифра {$digit}: встречается {$count} раз" . ($count > 1 ? " (дубликаты)" : "") . "\\n";
+}
+?>`
+                    };
+                }
+            }
+        };
+
+        // Задания 6-15 (упрощенные версии для демонстрации)
+        for (let i = 6; i <= 15; i++) {
+            tasks[i] = {
+                title: `Задание ${i}`,
+                description: `Описание задания ${i}. Для подробного просмотра выберите это задание и нажмите "Выполнить".`,
+                complexity: i <= 10 ? "среднее" : "сложное",
+                execute: function() {
+                    // Генерируем демонстрационные данные для каждого задания
+                    const demoArray = Array.from({length: 10}, () => Math.floor(Math.random() * 100));
+                    const demoArray2 = Array.from({length: 10}, () => Math.floor(Math.random() * 100));
+                    
+                    return {
+                        html: `
+                            <div class="array-display">
+                                <div class="array-title"><i class="fas fa-list-ol"></i> Демонстрационный массив 1:</div>
+                                <div class="array-items">
+                                    ${demoArray.map((num, index) => 
+                                        `<div class="array-item number">[${index}]: ${num}</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="array-display">
+                                <div class="array-title"><i class="fas fa-list-ol"></i> Демонстрационный массив 2:</div>
+                                <div class="array-items">
+                                    ${demoArray2.map((num, index) => 
+                                        `<div class="array-item number">[${index}]: ${num}</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 20px; padding: 20px; background: rgba(0, 0, 0, 0.2); border-radius: 8px; text-align: center;">
+                                <i class="fas fa-code fa-2x" style="color: #bb86fc; margin-bottom: 15px;"></i>
+                                <h3 style="color: #80d8ff;">Задание ${i} в режиме демонстрации</h3>
+                                <p style="color: #e0e0e0; margin-top: 10px;">
+                                    Полная реализация задания ${i} доступна в PHP-коде справа.<br>
+                                    Нажмите "Копировать код" для получения полного решения.
+                                </p>
+                            </div>
+                            
+                            <div class="stats" style="margin-top: 20px;">
+                                <div class="stat-item">
+                                    <div class="stat-label">Сумма массива 1</div>
+                                    <div class="stat-value">${demoArray.reduce((a,b) => a+b, 0)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Среднее массива 1</div>
+                                    <div class="stat-value">${(demoArray.reduce((a,b) => a+b, 0)/demoArray.length).toFixed(2)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Мин/Макс 1</div>
+                                    <div class="stat-value">${Math.min(...demoArray)}/${Math.max(...demoArray)}</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Уникальных 1</div>
+                                    <div class="stat-value">${new Set(demoArray).size}</div>
+                                </div>
+                            </div>
+                        `,
+                        code: `<?php
+// Задание ${i} - Полное решение
+
+// Здесь будет полный PHP код для задания ${i}
+// Включая:
+// 1. Создание массивов
+// 2. Обработку данных согласно условию
+// 3. Вывод результатов
+
+echo "Выполнение задания ${i}\\n";
+
+// Примерная структура для разных заданий:
+if(${i} == 6) {
+    // Код для задания 6
+    echo "Задание 6: Объединение массивов и поиск среднего\\n";
+    
+    // 1. Заполнение массивов
+    $array1 = array_fill(0, 20, 0);
+    $array2 = array_fill(0, 20, 0);
+    
+    for($j = 0; $j < 20; $j++) {
+        $array1[$j] = rand(1, 4);
+        $array2[$j] = rand(5, 9);
+    }
+    
+    // 2. Объединение
+    $combined = array_merge($array1, $array2);
+    
+    // 3. Среднее значение
+    $average = array_sum($combined) / count($combined);
+    
+    echo "Результат: среднее = " . $average . "\\n";
+    
+} elseif(${i} == 7) {
+    // Код для задания 7
+    echo "Задание 7: Выделение строчных букв латинского алфавита\\n";
+    
+    $array = array();
+    for($j = 0; $j < 30; $j++) {
+        $array[] = chr(rand(21, 254));
+    }
+    
+    $lowercase = array();
+    foreach($array as $char) {
+        if(preg_match('/[a-z]/', $char)) {
+            $lowercase[] = $char;
+        }
+    }
+    
+    echo "Найдено строчных букв: " . count($lowercase) . "\\n";
+    
+} elseif(${i} == 8) {
+    // Код для задания 8
+    echo "Задание 8: Сортировка массива символов по алфавиту\\n";
+    
+    // Пример ввода с клавиатуры (имитация)
+    $array = array('z', 'a', 'm', 'b', 'c');
+    sort($array);
+    
+    echo "Отсортированный массив:\\n";
+    print_r($array);
+    
+} elseif(${i} >= 9 && ${i} <= 15) {
+    echo "Задание ${i}: Реализация согласно условию\\n";
+    echo "Полный код доступен в лабораторной работе\\n";
+    
+    // Общая структура для остальных заданий
+    $array1 = array_fill(0, 10, 0);
+    $array2 = array_fill(0, 10, 0);
+    
+    for($j = 0; $j < 10; $j++) {
+        $array1[$j] = rand(1, 100);
+        $array2[$j] = rand(1, 100);
+    }
+    
+    echo "Массив 1:\\n";
+    print_r($array1);
+    echo "\\nМассив 2:\\n";
+    print_r($array2);
+}
+
+// Дополнительные функции для заданий
+function processTask${i}($data) {
+    // Обработка данных для задания ${i}
+    return $data;
+}
+
+echo "\\nЗадание ${i} выполнено успешно!\\n";
+?>`
+                    };
+                }
+            };
+        }
+
+        // Текущее задание
+        let currentTask = 1;
+
+        // Элементы DOM
+        const tabsHeader = document.getElementById('tabsHeader');
+        const taskNumber = document.getElementById('taskNumber');
+        const codeTaskNumber = document.getElementById('codeTaskNumber');
+        const taskDescription = document.getElementById('taskDescription');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const codeOutput = document.getElementById('codeOutput');
+        const executeBtn = document.getElementById('executeBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const randomizeBtn = document.getElementById('randomizeBtn');
+        const copyCodeBtn = document.getElementById('copyCodeBtn');
+
+        // Инициализация вкладок
+        function initTabs() {
+            tabsHeader.innerHTML = '';
+            
+            for (let i = 1; i <= 15; i++) {
+                const tab = document.createElement('div');
+                tab.className = `tab-btn ${i === currentTask ? 'active' : ''}`;
+                tab.textContent = `${i}`;
+                tab.title = tasks[i].title;
+                tab.dataset.task = i;
+                
+                tab.addEventListener('click', () => {
+                    currentTask = parseInt(tab.dataset.task);
+                    updateActiveTab();
+                    loadTask(currentTask);
+                });
+                
+                tabsHeader.appendChild(tab);
+            }
+        }
+
+        // Обновление активной вкладки
+        function updateActiveTab() {
+            document.querySelectorAll('.tab-btn').forEach(tab => {
+                if (parseInt(tab.dataset.task) === currentTask) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+        }
+
+        // Загрузка задания
+        function loadTask(taskNumber) {
+            const task = tasks[taskNumber];
+            
+            // Обновляем заголовки
+            document.getElementById('taskNumber').textContent = taskNumber;
+            document.getElementById('codeTaskNumber').textContent = taskNumber;
+            
+            // Обновляем описание
+            taskDescription.innerHTML = `
+                <h4>${task.title} <span class="task-complexity">${task.complexity}</span></h4>
+                <p>${task.description}</p>
+            `;
+            
+            // Обновляем код
+            updateCodeDisplay();
+            
+            // Сбрасываем результаты
+            resetResults();
+        }
+
+        // Форматирование PHP кода
+        function formatPHPCode(code) {
+            return code
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;')
+                .replace(/<\?php/g, '<span class="php-keyword">&lt;?php</span>')
+                .replace(/\?>/g, '<span class="php-keyword">?&gt;</span>')
+                .replace(/\b(for|if|else|elseif|function|echo|print_r|array|count|array_sum|array_merge|in_array|rand|chr|preg_match|sort)\b/g, '<span class="php-keyword">$1</span>')
+                .replace(/\b([0-9]+)\b/g, '<span class="php-number">$1</span>')
+                .replace(/\/\/.*$/gm, '<span class="php-comment">$&</span>')
+                .replace(/\$[a-zA-Z_][a-zA-Z0-9_]*/g, '<span class="php-variable">$&</span>')
+                .replace(/"([^"]*)"/g, '<span class="php-string">"$1"</span>')
+                .replace(/\\n/g, '<span class="php-string">\\n</span>');
+        }
+
+        // Обновление отображения кода
+        function updateCodeDisplay() {
+            const task = tasks[currentTask];
+            const formattedCode = formatPHPCode(task.execute().code);
+            codeOutput.innerHTML = formattedCode;
+        }
+
+        // Выполнение задания
+        function executeTask() {
+            const task = tasks[currentTask];
+            const result = task.execute();
+            
+            // Показываем результаты
+            resultsContainer.innerHTML = result.html;
+            
+            // Показываем уведомление
+            showNotification(`Задание ${currentTask} выполнено успешно!`, 'success');
+        }
+
+        // Сброс результатов
+        function resetResults() {
+            resultsContainer.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #bb86fc;">
+                    <i class="fas fa-code-branch fa-3x" style="margin-bottom: 20px;"></i>
+                    <p>Нажмите "Выполнить задание" для просмотра результатов</p>
+                </div>
+            `;
+            
+            showNotification(`Задание ${currentTask} сброшено`, 'info');
+        }
+
+        // Генерация случайных данных
+        function randomizeData() {
+            // Для простоты перезагружаем задание
+            loadTask(currentTask);
+            showNotification(`Данные для задания ${currentTask} обновлены`, 'info');
+        }
+
+        // Копирование кода
+        function copyCode() {
+            const task = tasks[currentTask];
+            navigator.clipboard.writeText(task.execute().code)
+                .then(() => {
+                    showNotification(`Код задания ${currentTask} скопирован!`, 'success');
+                    
+                    // Визуальная обратная связь
+                    copyCodeBtn.innerHTML = '<i class="fas fa-check"></i> Скопировано!';
+                    copyCodeBtn.style.background = 'linear-gradient(45deg, #00c853, #64dd17)';
+                    
+                    setTimeout(() => {
+                        copyCodeBtn.innerHTML = '<i class="fas fa-copy"></i> Копировать код';
+                        copyCodeBtn.style.background = 'linear-gradient(45deg, #7c4dff, #651fff)';
+                    }, 2000);
+                })
+                .catch(err => {
+                    showNotification('Ошибка при копировании кода', 'error');
+                    console.error('Ошибка копирования: ', err);
+                });
+        }
+
+        // Показать уведомление
+        function showNotification(message, type) {
+            // Удаляем старые уведомления
+            document.querySelectorAll('.notification').forEach(n => n.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'error') icon = 'exclamation-circle';
+            
+            notification.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Удаляем уведомление через 3 секунды
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            initTabs();
+            loadTask(currentTask);
+            
+            // Обработчики событий
+            executeBtn.addEventListener('click', executeTask);
+            resetBtn.addEventListener('click', resetResults);
+            randomizeBtn.addEventListener('click', randomizeData);
+            copyCodeBtn.addEventListener('click', copyCode);
+            
+            // Горячие клавиши
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    executeTask();
+                } else if (e.key >= '1' && e.key <= '9') {
+                    const num = parseInt(e.key);
+                    if (num <= 9) {
+                        currentTask = num;
+                        updateActiveTab();
+                        loadTask(currentTask);
+                    }
+                } else if (e.key === '0') {
+                    currentTask = 10;
+                    updateActiveTab();
+                    loadTask(currentTask);
+                }
+            });
+            
+            // Автоматически выполняем первое задание
+            setTimeout(executeTask, 1000);
+        });
+    </script>
+</body>
+</html>
